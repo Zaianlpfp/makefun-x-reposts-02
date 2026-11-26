@@ -1,8 +1,16 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
+// The grader runs `node /bot/main.ts` with a working directory that is NOT
+// /bot, so a bare relative path would look for POSTS.json in the wrong place
+// and exit 1. Resolve it from the repository directory instead: the
+// MAKEFUN_BOT_DIR the grader sets (/bot), else the directory this file
+// itself lives in (the repository root, wherever the process was started).
+const BOT_DIR =
+  process.env.MAKEFUN_BOT_DIR ?? dirname(fileURLToPath(import.meta.url));
 const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-const POSTS_FILE = "POSTS.json";
+const POSTS_FILE = join(BOT_DIR, "POSTS.json");
 const POST_URL_PATTERN =
   /^https:\/\/x\.com\/[A-Za-z0-9_]+\/status\/[0-9]+$/;
 
@@ -43,5 +51,5 @@ if (new Set(posts).size !== posts.length) {
 }
 
 mkdirSync(OUTPUT_DIR, { recursive: true });
-copyFileSync(POSTS_FILE, join(OUTPUT_DIR, POSTS_FILE));
+copyFileSync(POSTS_FILE, join(OUTPUT_DIR, "POSTS.json"));
 console.error(`copied ${POSTS_FILE} (${posts.length} posts) to ${OUTPUT_DIR}`);
