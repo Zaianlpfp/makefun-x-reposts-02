@@ -38,7 +38,10 @@ for (const post of posts) {
     fail(`invalid post address: ${String(post)}`);
   }
 }
+if (new Set(posts).size !== posts.length) {
+  fail(`"posts" must not contain duplicate post addresses`);
+}
 
 mkdirSync(OUTPUT_DIR, { recursive: true });
 copyFileSync(POSTS_FILE, join(OUTPUT_DIR, POSTS_FILE));
-console.log(`copied ${POSTS_FILE} (${posts.length} posts) to ${OUTPUT_DIR}`);
+console.error(`copied ${POSTS_FILE} (${posts.length} posts) to ${OUTPUT_DIR}`);
